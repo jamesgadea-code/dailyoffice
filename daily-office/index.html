@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three things, unto the Lord</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#1C2230; --vellum:#F4F3EE; --panel:#FDFCF9; --lapis:#2C4A9A;
+    --lapis-deep:#1E3672; --gold:#B5892E; --gold-light:#EAD9A6;
+    --muted:#8B8676; --line:#E2DFD5; --sabbath:#DCE3F1;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--vellum); color:var(--ink); font-family:'EB Garamond', Georgia, serif; }
+  .wrap { max-width:860px; margin:0 auto; padding:48px 24px 72px; }
+  header { text-align:center; margin-bottom:40px; }
+  .eyebrow { font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.22em; color:var(--gold); margin-bottom:14px; }
+  h1 { font-size:42px; font-weight:500; letter-spacing:-0.01em; margin-bottom:6px; }
+  .dateline { font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--muted); letter-spacing:0.06em; }
+  .verse { border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:22px 12px; text-align:center; margin-bottom:36px; }
+  .verse p { font-size:21px; font-style:italic; line-height:1.5; margin-bottom:6px; }
+  .verse .ref { font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--lapis); letter-spacing:0.1em; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:28px; }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 18px; }
+  .stat .lbl { font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.14em; color:var(--muted); margin-bottom:4px; }
+  .stat .val { font-size:26px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 24px; margin-bottom:12px; }
+  .card.done { border-color:var(--gold-light); }
+  .item { display:flex; gap:16px; align-items:flex-start; padding:20px 8px; cursor:pointer; border-radius:6px; transition:opacity .25s, background .15s; }
+  .item + .item { border-top:1px solid var(--line); }
+  .item:hover { background:rgba(44,74,154,0.04); }
+  .item.on { opacity:0.55; }
+  .item input { accent-color:var(--lapis); width:18px; height:18px; margin-top:8px; cursor:pointer; flex-shrink:0; }
+  .item .tag { display:block; font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.18em; color:var(--lapis); margin-bottom:3px; }
+  .item.on .tag { color:var(--gold); }
+  .item .name { display:block; font-size:23px; font-weight:500; line-height:1.35; }
+  .item.on .name { text-decoration:line-through; text-decoration-color:var(--gold); }
+  .item .note { display:block; font-size:15px; font-style:italic; color:var(--muted); line-height:1.55; margin-top:3px; }
+  .savedline { text-align:right; font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--muted); letter-spacing:0.1em; min-height:14px; }
+  .savedline.warn { color:#A0521F; }
+  .welldone { margin-top:20px; padding:18px 24px; background:#FBF4E2; border:1px solid var(--gold-light); border-radius:10px; text-align:center; display:none; }
+  .welldone.show { display:block; }
+  .welldone .q { font-size:19px; font-style:italic; color:#7A5B1B; }
+  .welldone .ref { font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--gold); letter-spacing:0.1em; margin-top:6px; }
+  .sabbath { background:var(--sabbath); border:1px solid rgba(44,74,154,0.13); border-radius:10px; padding:48px 32px; text-align:center; margin-bottom:44px; }
+  .sabbath .k { font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.22em; color:var(--lapis-deep); margin-bottom:16px; }
+  .sabbath .q { font-size:24px; font-style:italic; color:var(--lapis-deep); line-height:1.5; margin-bottom:10px; }
+  .sabbath .ref { font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--lapis); letter-spacing:0.1em; margin-bottom:20px; }
+  .sabbath .body { font-size:17px; }
+  .record-head { font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.22em; color:var(--gold); margin-bottom:6px; }
+  .legend { font-size:15px; color:var(--muted); margin-bottom:20px; }
+  .yeartitle { display:flex; align-items:baseline; gap:12px; margin-bottom:10px; }
+  .yeartitle .y { font-size:26px; }
+  .yeartitle .s { font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--muted); letter-spacing:0.08em; }
+  .gridwrap { overflow-x:auto; padding-bottom:4px; margin-bottom:28px; }
+  .months { display:flex; gap:2px; margin-bottom:4px; margin-left:34px; }
+  .months div { width:11px; font-family:'IBM Plex Mono', monospace; font-size:9px; color:var(--muted); white-space:nowrap; overflow:visible; }
+  .gridrow { display:flex; }
+  .dows { display:flex; flex-direction:column; gap:2px; margin-right:6px; width:28px; }
+  .dows div { height:11px; font-family:'IBM Plex Mono', monospace; font-size:9px; line-height:11px; color:var(--muted); }
+  .dows div.sab { color:var(--lapis); }
+  .weeks { display:flex; gap:2px; }
+  .week { display:flex; flex-direction:column; gap:2px; }
+  .cell { width:11px; height:11px; border-radius:2px; }
+  .cell.today { outline:2px solid var(--lapis-deep); outline-offset:1px; }
+  footer { border-top:1px solid var(--line); padding-top:20px; text-align:center; }
+  footer span { font-size:15px; font-style:italic; color:var(--muted); }
+  .gate { position:fixed; inset:0; background:var(--vellum); display:flex; align-items:center; justify-content:center; z-index:10; }
+  .gatecard { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:40px 36px; max-width:400px; width:90%; text-align:center; }
+  .gatecard h2 { font-size:26px; font-weight:500; margin-bottom:6px; }
+  .gatecard .sub { font-size:15px; font-style:italic; color:var(--muted); margin-bottom:20px; }
+  .gatecard input { width:100%; padding:12px 14px; font-family:'IBM Plex Mono', monospace; font-size:14px; border:1px solid var(--line); border-radius:6px; background:var(--vellum); color:var(--ink); margin-bottom:12px; }
+  .gatecard input:focus { outline:2px solid var(--lapis); border-color:var(--lapis); }
+  .gatecard button { width:100%; padding:12px; font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.14em; background:var(--lapis-deep); color:#fff; border:none; border-radius:6px; cursor:pointer; }
+  .gatecard button:hover { background:var(--lapis); }
+  .gateerr { font-family:'IBM Plex Mono', monospace; font-size:11px; color:#A0521F; margin-top:10px; min-height:14px; }
+  @media (prefers-reduced-motion: reduce) { .item { transition:none; } }
+</style>
+</head>
+<body>
+<div class="gate" id="gate" style="display:none">
+  <div class="gatecard">
+    <div class="eyebrow">A DAILY OFFICE FOR THE INBOX</div>
+    <h2>Enter the passcode</h2>
+    <div class="sub">&ldquo;Watchman, what of the night?&rdquo; &mdash; Isaiah 21:11</div>
+    <input type="password" id="gate-input" placeholder="passcode" autocomplete="current-password">
+    <button id="gate-btn">OPEN THE BOOK</button>
+    <div class="gateerr" id="gate-err"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">A DAILY OFFICE FOR THE INBOX</div>
+    <h1>Three things, unto the Lord</h1>
+    <div class="dateline" id="dateline"></div>
+  </header>
+
+  <div class="verse">
+    <p id="verse-text"></p>
+    <div class="ref" id="verse-ref"></div>
+  </div>
+
+  <div id="main"><div style="text-align:center;padding:60px;color:var(--muted);font-style:italic">Opening the book&hellip;</div></div>
+
+  <div>
+    <div class="record-head">THE RECORD</div>
+    <div class="legend">Gold marks a day of three for three &middot; blue tones mark partial days &middot; pale blue rows are Sabbaths, woven in as rest.</div>
+    <div id="grids"></div>
+  </div>
+
+  <footer>
+    <span>&ldquo;And whatsoever ye do, do it heartily, as to the Lord, and not unto men.&rdquo; &mdash; Colossians 3:23</span>
+  </footer>
+</div>
+
+<script>
+const VERSES = [
+  ["Commit thy works unto the LORD, and thy thoughts shall be established.","Proverbs 16:3"],
+  ["They are new every morning: great is thy faithfulness.","Lamentations 3:23"],
+  ["Whatsoever thy hand findeth to do, do it with thy might.","Ecclesiastes 9:10"],
+  ["Let all things be done decently and in order.","1 Corinthians 14:40"],
+  ["And whatsoever ye do, do it heartily, as to the Lord.","Colossians 3:23"],
+  ["Sufficient unto the day is the evil thereof.","Matthew 6:34"],
+  ["He that is faithful in that which is least is faithful also in much.","Luke 16:10"],
+  ["So teach us to number our days, that we may apply our hearts unto wisdom.","Psalm 90:12"],
+  ["I will both lay me down in peace, and sleep: for thou, LORD, only makest me dwell in safety.","Psalm 4:8"],
+  ["In all thy ways acknowledge him, and he shall direct thy paths.","Proverbs 3:6"],
+  ["Come unto me, all ye that labour and are heavy laden, and I will give you rest.","Matthew 11:28"],
+  ["Redeeming the time, because the days are evil.","Ephesians 5:16"],
+  ["For God is not the author of confusion, but of peace.","1 Corinthians 14:33"],
+  ["This is the day which the LORD hath made; we will rejoice and be glad in it.","Psalm 118:24"],
+];
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DOWS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const API="/api/state";
+
+function itemsFor(dow){
+  if(dow===6) return [];
+  const c={id:"c",tag:"FIRST",name:"Contemplate the day \u2014 30 seconds",note:"Be still before the Lord (Psalm 46:10). Ask: what is today for, and whose is it? Offer it to Christ, then begin."};
+  const t=dow===0
+    ?{id:"t",tag:"MORNING",name:"Triage the Sabbath backlog to zero",note:"One sitting, the 4 D's \u2014 delete, delegate, defer, do \u2014 and build one filter for recurring noise."}
+    :{id:"t",tag:"MORNING",name:"Triage to zero with the 4 D's",note:"One pass, one touch per message: delete, delegate, defer, or do. Then close the tab."};
+  const z=dow===5
+    ?{id:"z",tag:"EVENING",name:"Enter the Sabbath at zero",note:"Snoozes return Sunday, never Saturday. Log out of email on the phone."}
+    :{id:"z",tag:"EVENING",name:"End the day at zero",note:"Sweep stragglers into tasks or the CRM. Note tomorrow's one must-send reply."};
+  return [c,t,z];
+}
+function dateKey(d){
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function dayOfYear(d){ return Math.floor((d-new Date(d.getFullYear(),0,0))/86400000); }
+function loadJSON(k,fb){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fb; }catch(e){ return fb; } }
+function saveJSON(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+
+const today=new Date();
+const tKey=dateKey(today);
+const dow=today.getDay();
+const items=itemsFor(dow);
+const total=items.length;
+const validIds=new Set(items.map(i=>i.id));
+
+let pass=localStorage.getItem("iz-pass")||"";
+let summary={}, days={}, checked={};
+let syncMsg="", syncWarn=false;
+let saveTimer=null;
+
+document.getElementById("dateline").textContent=today.toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+const v=VERSES[dayOfYear(today)%VERSES.length];
+document.getElementById("verse-text").textContent="\u201C"+v[0]+"\u201D";
+document.getElementById("verse-ref").textContent=v[1]+" \u00B7 KJV";
+
+async function apiGet(){
+  const r=await fetch(API,{headers:{"x-passcode":pass}});
+  if(r.status===401) throw {auth:true};
+  if(!r.ok) throw new Error("get "+r.status);
+  return r.json();
+}
+async function apiPost(body){
+  const r=await fetch(API,{method:"POST",headers:{"x-passcode":pass,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(r.status===401) throw {auth:true};
+  if(!r.ok) throw new Error("post "+r.status);
+}
+
+function legacyLocal(){
+  const sum=loadJSON("iz-summary",null);
+  if(!sum||Object.keys(sum).length===0) return null;
+  const d={};
+  Object.keys(sum).forEach(k=>{
+    const rec=loadJSON("iz-day-"+k,null);
+    if(rec) d[k]=rec;
+  });
+  return {summary:sum,days:d};
+}
+
+function showGate(err){
+  const g=document.getElementById("gate");
+  g.style.display="flex";
+  document.getElementById("gate-err").textContent=err||"";
+  const inp=document.getElementById("gate-input");
+  inp.value="";
+  setTimeout(()=>inp.focus(),50);
+}
+function hideGate(){ document.getElementById("gate").style.display="none"; }
+
+async function init(){
+  if(!pass){ showGate(""); return; }
+  try{
+    let data=await apiGet();
+    if(Object.keys(data.summary||{}).length===0){
+      const legacy=legacyLocal();
+      if(legacy){
+        try{ await apiPost({import:legacy}); data=legacy; }catch(e){}
+      }
+    }
+    summary=data.summary||{};
+    days=data.days||{};
+    checked={};
+    ((days[tKey]||{}).c||[]).forEach(id=>{ if(validIds.has(id)) checked[id]=true; });
+    saveJSON("iz-mirror",{summary:summary,days:days});
+    syncMsg="SYNCED"; syncWarn=false;
+    hideGate();
+  }catch(e){
+    if(e&&e.auth){ localStorage.removeItem("iz-pass"); pass=""; showGate("Wrong passcode \u2014 try again."); return; }
+    const mirror=loadJSON("iz-mirror",{summary:{},days:{}});
+    summary=mirror.summary||{}; days=mirror.days||{};
+    checked={};
+    ((days[tKey]||{}).c||[]).forEach(id=>{ if(validIds.has(id)) checked[id]=true; });
+    syncMsg="OFFLINE \u2014 SHOWING LOCAL COPY"; syncWarn=true;
+    hideGate();
+  }
+  renderMain();
+  renderGrids();
+}
+
+document.getElementById("gate-btn").addEventListener("click",submitGate);
+document.getElementById("gate-input").addEventListener("keydown",function(e){ if(e.key==="Enter") submitGate(); });
+function submitGate(){
+  const val=document.getElementById("gate-input").value.trim();
+  if(!val) return;
+  pass=val;
+  localStorage.setItem("iz-pass",val);
+  document.getElementById("gate-err").textContent="Checking\u2026";
+  init();
+}
+
+function doneCount(){ return items.filter(i=>checked[i.id]).length; }
+
+function persist(){
+  const ids=items.filter(i=>checked[i.id]).map(i=>i.id);
+  const p=total?Math.round((ids.length/total)*100)/100:0;
+  days[tKey]={c:ids,t:total};
+  summary[tKey]={p:p};
+  saveJSON("iz-mirror",{summary:summary,days:days});
+  syncMsg="SAVING\u2026"; syncWarn=false; updateSavedLine();
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer=setTimeout(async function(){
+    try{
+      await apiPost({date:tKey,c:ids,t:total,p:p});
+      syncMsg="SAVED TO CLOUD"; syncWarn=false;
+    }catch(e){
+      if(e&&e.auth){ localStorage.removeItem("iz-pass"); pass=""; showGate("Session expired \u2014 enter the passcode."); return; }
+      syncMsg="OFFLINE \u2014 SAVED ON THIS DEVICE ONLY"; syncWarn=true;
+    }
+    updateSavedLine();
+  },600);
+}
+
+function updateSavedLine(){
+  const s=document.getElementById("savedline");
+  if(s){ s.textContent=syncMsg; s.className="savedline"+(syncWarn?" warn":""); }
+}
+
+function stats(){
+  let zero=0;
+  Object.values(summary).forEach(r=>{ if(r.p>=1) zero++; });
+  let streak=0;
+  const cur=new Date(today);
+  const todayDone=summary[tKey]&&summary[tKey].p>=1;
+  if(!todayDone&&dow!==6) cur.setDate(cur.getDate()-1);
+  for(let i=0;i<800;i++){
+    if(cur.getDay()===6){ cur.setDate(cur.getDate()-1); continue; }
+    const k=dateKey(cur);
+    if(summary[k]&&summary[k].p>=1){ streak++; cur.setDate(cur.getDate()-1); }
+    else break;
+  }
+  return {zero,streak};
+}
+
+function renderMain(){
+  const main=document.getElementById("main");
+  if(dow===6){
+    main.innerHTML='<div class="sabbath"><div class="k">SABBATH</div>'+
+      '<p class="q">\u201CCome unto me, all ye that labour and are heavy laden, and I will give you rest.\u201D</p>'+
+      '<div class="ref">Matthew 11:28</div>'+
+      '<p class="body">No list today. The inbox will keep. Rest is part of the system, not a break from it.</p></div>';
+    return;
+  }
+  const st=stats();
+  const dc=doneCount();
+  const full=dc>=total;
+  let html='<div class="stats">'+
+    '<div class="stat"><div class="lbl">TODAY</div><div class="val" style="color:'+(full?"var(--gold)":"var(--ink)")+'">'+dc+' of '+total+'</div></div>'+
+    '<div class="stat"><div class="lbl">STREAK</div><div class="val">'+st.streak+(st.streak===1?" day":" days")+'</div></div>'+
+    '<div class="stat"><div class="lbl">DAYS AT ZERO</div><div class="val">'+st.zero+'</div></div></div>';
+  html+='<div class="card'+(full?" done":"")+'">';
+  items.forEach(it=>{
+    const on=!!checked[it.id];
+    html+='<label class="item'+(on?" on":"")+'" data-id="'+it.id+'">'+
+      '<input type="checkbox" '+(on?"checked":"")+'>'+
+      '<span style="flex:1"><span class="tag">'+it.tag+'</span>'+
+      '<span class="name">'+it.name+'</span>'+
+      '<span class="note">'+it.note+'</span></span></label>';
+  });
+  html+='</div><div class="savedline" id="savedline">'+syncMsg+'</div>';
+  html+='<div class="welldone'+(full?" show":"")+'"><span class="q">\u201CWell done, thou good and faithful servant: thou hast been faithful over a few things.\u201D</span><div class="ref">Matthew 25:21</div></div>';
+  html+='<div style="height:32px"></div>';
+  main.innerHTML=html;
+  updateSavedLine();
+  main.querySelectorAll(".item input").forEach(inp=>{
+    inp.addEventListener("change",function(){
+      const id=this.closest(".item").dataset.id;
+      checked[id]=!checked[id];
+      persist();
+      renderMain();
+      renderGrids();
+    });
+  });
+}
+
+function cellColor(d){
+  const k=dateKey(d);
+  if(d.getDay()===6) return "var(--sabbath)";
+  const rec=summary[k];
+  if(!rec||rec.p===0) return (d<today&&k!==tKey)?"#ECEAE2":"#F0EEE6";
+  if(rec.p>=1) return "var(--gold)";
+  if(rec.p>=0.6) return "#7A93C9";
+  return "#C3CFE7";
+}
+
+function yearGrid(year){
+  const first=new Date(year,0,1), last=new Date(year,11,31);
+  const cells=[];
+  for(let i=0;i<first.getDay();i++) cells.push(null);
+  const d=new Date(first);
+  while(d<=last){ cells.push(new Date(d)); d.setDate(d.getDate()+1); }
+  const weeks=[];
+  for(let i=0;i<cells.length;i+=7) weeks.push(cells.slice(i,i+7));
+  let months='<div class="months">';
+  let prevM=-1;
+  weeks.forEach(w=>{
+    const fr=w.find(c=>c);
+    let lbl="";
+    if(fr&&fr.getMonth()!==prevM){ lbl=MONTHS[fr.getMonth()]; prevM=fr.getMonth(); }
+    months+='<div>'+lbl+'</div>';
+  });
+  months+='</div>';
+  let dowCol='<div class="dows">';
+  DOWS.forEach((n,i)=>{ dowCol+='<div class="'+(i===6?"sab":"")+'">'+((i%2===0||i===6)?n:"")+'</div>'; });
+  dowCol+='</div>';
+  let wk='<div class="weeks">';
+  weeks.forEach(w=>{
+    wk+='<div class="week">';
+    for(let di=0;di<7;di++){
+      const c=w[di];
+      if(!c){ wk+='<div class="cell" style="background:transparent"></div>'; continue; }
+      const k=dateKey(c);
+      const rec=summary[k];
+      const title=c.getDay()===6?(k+" \u2014 Sabbath rest"):(k+(rec?(" \u2014 "+Math.round(rec.p*100)+"%"):""));
+      wk+='<div class="cell'+(k===tKey?" today":"")+'" title="'+title+'" style="background:'+cellColor(c)+'"></div>';
+    }
+    wk+='</div>';
+  });
+  wk+='</div>';
+  const status=year===today.getFullYear()?"IN PROGRESS":(year<today.getFullYear()?"COMPLETE":"AHEAD");
+  return '<div class="yeartitle"><span class="y">'+year+'</span><span class="s">'+status+'</span></div>'+
+    '<div class="gridwrap">'+months+'<div class="gridrow">'+dowCol+wk+'</div></div>';
+}
+
+function renderGrids(){
+  document.getElementById("grids").innerHTML=yearGrid(2026)+yearGrid(2027);
+}
+
+renderMain();
+renderGrids();
+init();
+</script>
+</body>
+</html>
